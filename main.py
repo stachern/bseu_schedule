@@ -203,6 +203,8 @@ def edit_page():
 def ajax_proxy():
     dat = {}
     args = request.args
+    if "__act" not in args:
+        return 'Bad Request Error', 400
     for field in args:
         dat[field] = args.get(field)
     if bseu_schedule.is_bseu_marked_down():
