@@ -97,6 +97,24 @@ Other secrets like `COOKIE_KEY` and `SENTRY_DSN` are fetched from:
 * [Google Cloud Secret Manager](https://console.cloud.google.com/security/secret-manager/secrets?project=bseu-api) in `production` environment
 * environment variables with a fallback to default values (if provided) in development.
 
+### Testing
+
+With the virtual environment active and dependencies installed (`python -m pip install -r requirements.txt`), run tests from the **repository root**.
+The suite uses `google.appengine.ext.testbed` from [`appengine-python-standard`](requirements.txt) (no local `dev_appserver` required).
+
+Run the full suite:
+
+    python -m unittest discover -s tests -p 'test_*.py' -v
+
+This loads `test_ajax_proxy`, `test_bseu_schedule`, `test_import_events`, and `test_credentials`.
+
+Run a single module:
+
+    python -m unittest tests.test_ajax_proxy -v
+
+NOTE: [`tests/parser.py`](tests/parser.py) is a legacy parser fixture test (`unittest2`, filename does not match `test_*.py`).
+It is not part of the default workflow unless you install `unittest2` and run it explicitly.
+
 ### Debugging
 
 Should you need to debug anything, make sure to put this line where needed:

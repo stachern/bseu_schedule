@@ -199,14 +199,38 @@ def edit_page():
     return render_template("html/main.html", **context)
 
 
+def _proxy_int_arg(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _proxy_query_valid(args):
+    if 'form' in args:
+        form = _proxy_int_arg(args.get('form'))
+        if form is not None and form < settings.PROXY_MIN_FORM:
+            return False
+    if 'course' in args:
+        course = _proxy_int_arg(args.get('course'))
+        if course is not None and (
+                course < settings.PROXY_MIN_COURSE or course > settings.PROXY_MAX_COURSE):
+            return False
+    return True
+
+
+def _proxy_forward_dat(args):
+    return {key: args.get(key) for key in settings.PROXY_FORWARD_QUERY_KEYS if key in args}
+
+
 @app.route('/proxy')
 def ajax_proxy():
-    dat = {}
     args = request.args
     if "__act" not in args:
         return 'Bad Request Error', 400
-    for field in args:
-        dat[field] = args.get(field)
+    if not _proxy_query_valid(args):
+        return 'Bad Request Error', 400
+    dat = _proxy_forward_dat(args)
     if bseu_schedule.is_bseu_marked_down():
         _flash(u"Сайт расписания БГЭУ перегружен или недоступен, попробуйте позже.")
         return {"error": "bseu_down"}
@@ -221,7 +245,12 @@ def ajax_proxy():
             logging.warning(f"[ajax_proxy] {settings.BSEU_SCHEDULE_URL} returned {result.status_code}")
             _flash(u"Сайт расписания БГЭУ перегружен или недоступен, попробуйте позже.")
             return {"error": "bseu_down"}
-        return render_template_string(result.content.decode("utf-8"))
+        try:
+            body = result.content.decode("utf-8")
+        except UnicodeDecodeError:
+            logging.warning("[ajax_proxy] upstream response is not valid UTF-8")
+            return 'Bad Request Error', 400
+        return render_template_string(body)
     except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
         bseu_schedule.mark_bseu_down()
         url = settings.BSEU_SCHEDULE_URL

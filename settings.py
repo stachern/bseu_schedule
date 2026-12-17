@@ -37,6 +37,11 @@ BSEU_DOWN_TTL_SECONDS = 90
 
 ACTION_ID = '__id.25.main.inpFldsA.GetSchedule__sp.7.results__fp.4.main'
 
+PROXY_FORWARD_QUERY_KEYS = frozenset({'__act', 'faculty', 'form', 'course'})
+PROXY_MIN_FORM = 10
+PROXY_MIN_COURSE = 1
+PROXY_MAX_COURSE = 6
+
 SCHEDULE_VIEW_ARGS = 'faculty=%s&group=%s&course=%s&form=%s'
 
 COMMENT_NOTIFICATION_SUBJECT = "New comment for Scheduler+"
